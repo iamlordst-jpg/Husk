@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-import Metal
 import SwiftUI
 
 /// Whether the Android 17 system is on this device, and getting it there.
@@ -26,9 +25,8 @@ final class KernariumGuest: NSObject, ObservableObject {
     static let unavailable: String? = {
         guard HuskKernariumBundled() else { return "This build of Husk was made without the Android 17 runtime." }
         guard #available(iOS 26.0, *) else { return "Android 17 needs iOS 26 or later." }
-        guard MTLCreateSystemDefaultDevice()?.supportsFamily(.apple7) == true else {
-            return "Android 17 needs an A14 or M1 chip, or later."
-        }
+        // Experimental A13 probe: bypass the host-side Apple7 admission check.
+        // This does not add Metal features missing from the device; the runtime may still fail.
         return nil
     }()
 
