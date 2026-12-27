@@ -15,10 +15,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: a13-andarium-build-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   build:
     # Switch to the macOS 26 Apple Silicon pool after macOS 15 jobs were cancelled before steps.
