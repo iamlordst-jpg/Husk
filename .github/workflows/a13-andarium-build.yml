@@ -1,0 +1,66 @@
+name: A13 Andarium IPA build
+
+on:
+  push:
+    branches:
+      - a13-runtime-probe
+    paths:
+      - ".github/workflows/a13-andarium-build.yml"
+      - "src/**"
+      - "scripts/**"
+      - "patches/**"
+      - "tools/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: a13-andarium-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 360
+    env:
+      HUSK_KERNARIUM: "1"
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - name: Check out experimental branch
+        uses: actions/checkout@v4
+        with:
+          ref: a13-runtime-probe
+          submodules: recursive
+
+      - name: Show runner and free disk
+        run: |
+          sw_vers
+          xcodebuild -version
+          df -h /
+
+      - name: Install build tools (prebuilt bottles only)
+        run: |
+          set -euxo pipefail
+          brew install --force-bottle --ignore-dependencies xcodegen meson ninja pkg-config cmake autoconf automake libtool gettext
+          echo "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
+          rustc --version
+          cargo --version
+
+      - name: Build Husk with Andarium runtime
+        run: |
+          chmod +x scripts/*.sh
+          HUSK_KERNARIUM=1 ./scripts/ci_build.sh "$GITHUB_WORKSPACE/build/Husk-A13.ipa"
+
+      - name: Upload IPA packages
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Husk-A13-Andarium-IPA
+          path: |
+            build/Husk-A13.ipa
+            build/Husk-A13.tipa
+            build/logs/
+          if-no-files-found: warn
+          retention-days: 7
