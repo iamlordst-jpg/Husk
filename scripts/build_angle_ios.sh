@@ -68,8 +68,12 @@ angle_build () {
         WK_AVAILABILITY_OVERLAY_FLAGS="" WK_AVAILABILITY_OVERLAY_SWIFT_FLAGS="" \
         IPHONEOS_DEPLOYMENT_TARGET="15.5" \
         ENABLE_WEBGL_WEBGPU=NO \
-        OTHER_CFLAGS='$(inherited) -Wno-unguarded-availability-new' \
-        OTHER_CPLUSPLUSFLAGS='$(inherited) -Wno-unguarded-availability-new' \
+        # Do not inherit WebKit's newer -fno-strict-bool=truncate flag:
+        # the Xcode 16.4 Clang on macos-15 does not recognize it.
+        # Keep the availability warning suppression, but intentionally replace
+        # inherited extra C/C++ flags for this ANGLE build.
+        OTHER_CFLAGS='-Wno-unguarded-availability-new' \
+        OTHER_CPLUSPLUSFLAGS='-Wno-unguarded-availability-new' \
         ${ldflags[@]+"${ldflags[@]}"} \
         > "$LOG" 2>&1 \
       || { echo "ANGLE build failed; last errors:" >&2
