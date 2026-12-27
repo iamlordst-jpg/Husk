@@ -40,9 +40,15 @@ jobs:
       - name: Install build tools
         run: |
           set -euxo pipefail
-          # Prefer prebuilt bottles, but allow source fallback where Intel bottles are unavailable.
-          brew install --ignore-dependencies xcodegen meson ninja pkg-config cmake autoconf automake libtool gettext
+          # Install native tools with Homebrew; avoid its Meson wrapper because --ignore-dependencies
+          # can leave that wrapper pointing at a Python version that is not installed.
+          brew install --ignore-dependencies xcodegen ninja pkg-config cmake autoconf automake libtool gettext
+          python3 -m venv "$RUNNER_TEMP/meson-venv"
+          "$RUNNER_TEMP/meson-venv/bin/python" -m pip install --upgrade pip
+          "$RUNNER_TEMP/meson-venv/bin/python" -m pip install "meson==1.12.1"
+          echo "$RUNNER_TEMP/meson-venv/bin" >> "$GITHUB_PATH"
           echo "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
+          meson --version
           rustc --version
           cargo --version
 
