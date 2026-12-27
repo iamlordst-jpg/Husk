@@ -22,11 +22,12 @@ concurrency:
 jobs:
   build:
     # Intel macOS runner has more RAM than the standard Apple-silicon runner.
-    runs-on: macos-26-intel
+    runs-on: macos-15
     timeout-minutes: 360
     env:
       HUSK_KERNARIUM: "1"
       HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
     steps:
       - name: Check out experimental branch
         uses: actions/checkout@v4
@@ -40,9 +41,11 @@ jobs:
           xcodebuild -version
           df -h /
 
-      - name: Install build tools
+      - name: Install build tools (prebuilt bottles only)
         run: |
-          brew install xcodegen meson ninja pkg-config cmake autoconf automake libtool gettext
+          set -euxo pipefail
+          # Avoid compiling/upgrading Homebrew dependencies from source on the runner.
+          brew install --force-bottle --ignore-dependencies xcodegen meson ninja pkg-config cmake autoconf automake libtool gettext
           echo "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
           rustc --version
           cargo --version
