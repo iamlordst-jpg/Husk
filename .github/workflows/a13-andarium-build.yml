@@ -21,8 +21,8 @@ concurrency:
 
 jobs:
   build:
-    # Apple Silicon runner has matching Homebrew bottles for the build tools.
-    runs-on: macos-15
+    # Switch to the macOS 26 Apple Silicon pool after macOS 15 jobs were cancelled before steps.
+    runs-on: macos-26
     timeout-minutes: 360
     env:
       HUSK_KERNARIUM: "1"
