@@ -52,6 +52,12 @@ jobs:
           rustc --version
           cargo --version
 
+      - name: Install Metal toolchain
+        run: |
+          set -euxo pipefail
+          xcodebuild -downloadComponent MetalToolchain
+          xcrun --find metal
+
       - name: Build Husk with Andarium runtime
         run: |
           chmod +x scripts/*.sh
